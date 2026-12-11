@@ -30,8 +30,12 @@ public static class ReviewStatus
         [1] = "code must be in C# or GDScript (no native code)",
         [2] = "no launching other programs",
         [3] = "no code that isn't included in the Workshop submission",
-        [4] = "no hiding code"
+        [4] = "no hiding code",
+        [6] = "rate limiting"
     };
+
+    /// <summary>The highest rule number we take from an answer. A number above the ones named here is a rule added since this build.</summary>
+    private const int MaxRuleNumber = 99;
 
     public static ReviewAnswer NotSeen => new(ReviewState.NotSeen, [], null);
 
@@ -77,7 +81,7 @@ public static class ReviewStatus
 
                 foreach (JsonElement rule in rulesElement.EnumerateArray())
                 {
-                    if (rule.ValueKind != JsonValueKind.Number || !rule.TryGetInt32(out int number) || !RuleTitles.ContainsKey(number))
+                    if (rule.ValueKind != JsonValueKind.Number || !rule.TryGetInt32(out int number) || number < 1 || number > MaxRuleNumber)
                     {
                         return Unreadable;
                     }
@@ -128,7 +132,10 @@ public static class ReviewStatus
             case ReviewState.NotApproved:
                 foreach (int rule in answer.Rules)
                 {
-                    lines.Add($"Not approved: rule {rule}, {RuleTitles[rule]}.");
+                    // A rule this build has no title for still gets its number and the page has the rest.
+                    lines.Add(RuleTitles.TryGetValue(rule, out string? title)
+                        ? $"Not approved: rule {rule}, {title}."
+                        : $"Not approved: rule {rule}.");
                 }
 
                 lines.Add($"See {RulesPage}");
