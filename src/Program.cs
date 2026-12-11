@@ -50,6 +50,18 @@ public static class Program
                     "The ID of the workshop item to update. If this is not specified, we'll look for mod_id.txt in the workspace. If it is also not present, a new item is created."
             };
 
+            Option<DirectoryInfo> statusWorkspaceOption = new("--workspace", "-w")
+            {
+                Description = "The directory of the workspace whose upload you want the review status of.",
+                Required = true
+            };
+
+            Option<ulong?> statusItemIdOption = new Option<ulong?>("--id", "-i")
+            {
+                Description =
+                    "The ID of the workshop item to check. If this is not specified, we'll look for mod_id.txt in the workspace."
+            };
+
             Option<ulong?> deleteItemIdOption = new Option<ulong?>("--id", "-i")
             {
                 Description =
@@ -71,10 +83,17 @@ public static class Program
             removeCommand.Options.Add(deleteItemIdOption);
             removeCommand.SetAction(p => RemoveCommand.Remove(p.GetValue(deleteWorkspaceOption), p.GetValue(deleteItemIdOption)));
 
+            Command statusCommand = new("status",
+                "Check whether the upload in a workspace was approved and which rule it broke if not.");
+            statusCommand.Options.Add(statusWorkspaceOption);
+            statusCommand.Options.Add(statusItemIdOption);
+            statusCommand.SetAction(p => StatusCommand.Status(p.GetRequiredValue(statusWorkspaceOption), p.GetValue(statusItemIdOption)));
+
             RootCommand rootCommand = new("Utility for creating and updating STS2 Steam Workshop mods.");
             rootCommand.Subcommands.Add(newCommand);
             rootCommand.Subcommands.Add(uploadCommand);
             rootCommand.Subcommands.Add(removeCommand);
+            rootCommand.Subcommands.Add(statusCommand);
 
             ParseResult parseResult = rootCommand.Parse(args);
             return parseResult.Invoke();

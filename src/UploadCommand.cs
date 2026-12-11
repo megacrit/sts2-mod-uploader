@@ -264,6 +264,10 @@ public static class UploadCommand
             Log.Warn("Failed to set required game versions!");
         }
 
+        // Hash the content as it is when we hand it to Steam so the status command can ask about
+        // this upload later even if the folder has changed since.
+        string? uploadedContentKey = ContentKey.FromDirectory(contentDirectoryInfo);
+
         if (!SteamUGC.SetItemContent(updateHandle, contentDirectoryInfo.FullName))
         {
             Log.Warn("Failed to upload content!");
@@ -319,12 +323,15 @@ public static class UploadCommand
 
         Log.Info($"Successfully uploaded '{modConfig.title}' to the workshop with id {workshopItem.m_PublishedFileId}! Browsing to the item in Steam.");
         SteamFriends.ActivateGameOverlayToWebPage($"steam://url/CommunityFilePage/{workshopItem.m_PublishedFileId}");
+        StatusCommand.PrintHintAfterUpload(workspaceDirectory);
 
         if (updateItemResult.m_bUserNeedsToAcceptWorkshopLegalAgreement)
         {
             Log.Warn("You will need to accept the workshop legal agreement before you can set your mod to visible:");
             Log.Warn("https://steamcommunity.com/sharedfiles/workshoplegalagreement");
         }
+
+        StatusCommand.RememberUpload(workspaceDirectory, uploadedContentKey);
 
         // Since we successfully uploaded, if it didn't exist already, put a mod_id.txt in the directory for later, to
         // identify which mod ID this is.
