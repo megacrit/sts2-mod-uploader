@@ -15,5 +15,14 @@
 3. Open a command line window inside this folder.
 4. Run `ModUploader.exe upload -w <workspace-folder>` to update the mod. The mod ID will be automatically filled from the `mod_id.txt` located in the directory.
 
+## Checking whether your upload was approved
+Uploads are checked before players can download them. See the [rules for Workshop mods](https://megacrit.com/sts2-mod-rules/).
+1. Open a command line window inside this folder.
+2. Run `ModUploader.exe status -w <workspace-folder>`.
+
+It prints whether the upload is waiting, approved or not approved. If it wasn't approved, it also prints which rule it broke.
+
+When you upload, the uploader saves a file called `uploaded_content.txt` next to `mod_id.txt`. Keep that file. The `status` command needs it to find your upload.
+
 ## Reporting Issues
 After running the uploader, you should see a file called "mod-uploader.log" appear in the directory. Send this file to the devs along with any info about what you were trying to do.
