@@ -28,7 +28,7 @@ public static class ReviewStatus
     private static readonly Dictionary<int, string> RuleTitles = new()
     {
         [1] = "code must be in C# or GDScript (no native code)",
-        [2] = "no launching other programs",
+        [2] = "no launching any program",
         [3] = "no code that isn't included in the Workshop submission",
         [4] = "no hiding code",
         [6] = "rate limiting"
